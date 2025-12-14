@@ -20,96 +20,81 @@ This project implements an end-to-end pipeline for generating gaming news articl
 
 ```
 ./
-├── README.md                      # This file
-├── requirements.txt               # Python dependencies
-├── gaming_news_generator.ipynb    # Main notebook with complete workflow
-├── data/                          # Data storage
-│   ├── raw/                       # Collected articles
-│   └── processed/                 # Formatted training data
-├── models/                        # Fine-tuned models
-└── output/                        # Generated articles
+├── README.md
+├── environment.yml
+├── data_collection.py                 # Data pipeline: collect/build dataset (RSS + HTML)
+├── llama_finetuned_generator.py       # Train + generate using Hugging Face (TinyLlama)
+├── data/
+│   ├── raw/
+│   │   └── gaming_news_raw.json       # Collected raw data
+│   └── processed/
+│       ├── train.jsonl                # {"text": "..."} per line
+│       ├── val.jsonl
+│       └── test.jsonl
+└── models/
+    ├── tinyllama-news/                # Fine-tuned model directory (weights + tokenizer)
+    └── outputs/                       # Generated articles (.txt)
+
 ```
 
 ## Setup
 
 ### Prerequisites
 
-- Python 3.8 or higher
-- OpenAI API key
-- Sufficient API credits for fine-tuning
+- Python 3.10 recommended
+- Optional: NVIDIA GPU + CUDA for training/inference acceleration
 
 ### Installation
 
 #### 1. Install dependencies
 
-**bash**
+Create the conda environment
+
 ```bash
-pip install -r requirements.txt
+conda env create -f environment.yml
+conda activate advanced-ai-project
 ```
 
-### 2. Download NLTK data
+### 2. Collect the data
 
-```python
-import nltk
-nltk.download('punkt')
-nltk.download('stopwords')
-```
-
-### 3. Set up OpenAI API key
-
-**bash**
+Our data pipeline uses RSS feeds to get the article links and then uses them to extract the text
 ```bash
-$env:OPENAI_API_KEY = "api-key"
-```
-... or create/modify the local **.env** file
-```
-OPENAI_API_KEY=your-api-key
+python data_collection.py collect
 ```
 
-## Step-by-Step Workflow
 
-### 1. Collect Data
-```python
-collector = GamingNewsCollector(GAMING_NEWS_SOURCES, CONFIG)
-articles = collector.collect_all()
-raw_data_file = collector.save_raw_data()
+### 3. Build the Fine-tuning Dataset (JSONL)
+
+We create the train.jsonl, val.jsonl, and test.jsonl under data/processed/. Each line in the output has the format:
+
+
+```json
+{"text": "### METADATA\n{...}\n### INSTRUCTION\n...\n### ARTICLE\n..."}
+```
+```bash
+python data_collection.py collect
 ```
 
-### 2. Preprocess Data
-```python
-preprocessor = NewsPreprocessor()
-formatted_data = preprocessor.prepare_for_finetuning(articles, format_type='chat')
-splits = preprocessor.create_dataset_splits(formatted_data)
+
+### 4. Fine-tune the Model locally
+
+Fine-tune the TinyLlama and save it to models/tinyllama-news/. The training parameters are configured at the beginning of the llama_finetuned_generator.py file
+
+```bash
+python llama_finetuned_generator.py train
 ```
 
-### 3. Fine-Tune Model
-```python
-fine_tuner = GPTFineTuner(client)
-fine_tuner.upload_training_file('data/processed/train.jsonl')
-job = fine_tuner.create_fine_tune_job(
-    model="gpt-4.1-nano-2025-04-14",
-    suffix="gaming-news",
-    hyperparameters={"n_epochs": 3}
-)
-```
+#### 4. Generation of Articles (interactive)
 
-**Cost Information** (gpt-4.1-nano-2025-04-14):
-- Training: $1.50 per 1M tokens
+The user will have different options for generating the article: 
+- User prompt where they can type their own prompt
+- Premade prompt where they just press enter and generate from a predefined prompt
+- Dataset example, which samples a title from the data/processed/test.jsonl
 
-- Inference Input: $0.20 per 1M tokens
+Generated articles are saved automatically as txt files to models/outputs/ directory.
 
-- Inference Output: $0.80 per 1M tokens
-
-- **50% cheaper** than gpt-4o-mini, **81% cheaper** than gpt-3.5-turbo
-
-#### 4. Generate Articles
-```python
-generator = GamingNewsGenerator(client, model_name="your-fine-tuned-model-id")
-article = generator.generate_article(
-    title="New Game Announcement",
-    style="professional",
-    outlet="IGN"
-)
+```bash
+python llama_finetuned_generator.py generate
 ```
 
 #### 5. Evaluate Quality
@@ -128,16 +113,26 @@ evaluation = evaluator.evaluate_article(article)
 - Eurogamer
 - Rock Paper Shotgun
 
-## Technologies Used
+## Technologies used
 
-|||
-| - | - |
-| **OpenAI gpt-4.1-nano-2025-04-14** | Cost-effective fine-tuning model|
-| **BeautifulSoup4** | Web scraping |
-| **Feedparser** | RSS feed parsing |
-| **NLTK** | Natural language processing |
-| **Pandas/NumPy** | Data manipulation |
-| **Matplotlib/Seaborn** | Data visualization |
+| Tool / Library                  | Purpose                            |
+| ------------------------------- | ---------------------------------- |
+| PyTorch                     | Training/inference backend         |
+| Transformers (Hugging Face) | Model loading, Trainer, generation |
+| Datasets (Hugging Face)     | JSONL dataset loading and mapping  |
+| Accelerate                  | Trainer performance helpers        |
+| Feedparser                  | RSS parsing                        |
+| Requests                    | HTTP fetching                      |
+| BeautifulSoup4              | HTML parsing + text extraction     |
+
+## Output Completeness
+
+To try and reduce incomplete generations, several measures were implemented:
+- Include in the prompt the forcing of the ###END marker for the model
+- Make sure that the models continues generation until the marker is produced or a cap is reached
+- Use of a continuation nudge to make sure that the model doesn't restart generation and force it to follow structure and a clear ending
+
+Even with these, there might still be some errors in the generation, which mean that factual accuracy is not guaranteed and the generation should be always considered draft which needs verification.
 
 ## Evaluation Metrics
 
