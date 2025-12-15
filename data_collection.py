@@ -1,3 +1,10 @@
+""
+Usage:
+    python data_collection.py collect --out_raw data/raw/gaming_news_raw.json --max_per_source 200 --min_words 150 --delay_s 1.0 --timeout_s 12.0
+    python data_collection.py build --raw_json data/raw/gaming_news_raw.json   --out_dir data/processed
+"""
+
+
 import argparse
 import json
 import os
@@ -169,11 +176,6 @@ def normalize_text(text):
     return text
 
 def build_training_example(article):
-    """
-    Create a single string suitable for causal-LM fine-tuning.
-
-    We keep source URL in the metadata for auditability.
-    """
     title = (article.get("title") or "").strip()
     content = normalize_text(article.get("content") or "")
     source = (article.get("source") or "").strip()
