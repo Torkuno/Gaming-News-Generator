@@ -1,0 +1,22 @@
+name: advanced-ai-project
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch
+  - torchvision
+  - torchaudio
+  - pytorch-cuda=12.1
+  - requests
+  - feedparser
+  - beautifulsoup4
+  - pillow
+  - libtiff
+  - pip:
+      - transformers
+      - datasets
+      - accelerate
+      - tf-keras
