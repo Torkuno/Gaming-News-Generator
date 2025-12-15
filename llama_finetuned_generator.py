@@ -142,11 +142,6 @@ def pick_dtype(device):
         return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     return None
 
-
-# ============================================================
-# DATA UTILS
-# ============================================================
-
 def read_random_text_from_jsonl(jsonl_path, seed=42):
     rnd = random.Random(seed)
     lines = []
@@ -160,10 +155,7 @@ def read_random_text_from_jsonl(jsonl_path, seed=42):
     obj = json.loads(rnd.choice(lines))
     return obj.get("text", "") or ""
 
-
-# ============================================================
-# TRAIN
-# ============================================================
+# Train
 
 def ensure_dir(path):
     os.makedirs(path, exist_ok=True)
