@@ -4,17 +4,23 @@ This project implements an end-to-end pipeline for generating gaming news articl
 
 ## Features
 
-- **Data Collection**: Automated scraping from 7+ major gaming news outlets
+- **Dual Implementation Approaches**: Cloud-based fine-tuning with OpenAI GPT-4 API and local fine-tuning with TinyLlama for flexibility and comparison
 
-- **Data Preprocessing**: Cleaning and formatting for model fine-tuning
+- **Automated Data Collection**: RSS feed parsing and HTML scraping from 7+ major gaming news outlets
 
-- **Model Fine-Tuning**: OpenAI API integration for custom model training
+- **Data Preprocessing Pipeline**: Cleaning, formatting, and structuring data for both OpenAI chat format and local JSONL training
 
-- **Prompt Engineering**: Advanced techniques for better generation quality
+- **Model Fine-Tuning**:
+  - Cloud: OpenAI API integration with GPT-4.1-nano
+  - Local: PyTorch-based training with TinyLlama (1.1B parameters)
 
-- **RAG Implementation**: Retrieval-Augmented Generation for factual accuracy
+- **Interactive Generation Interface**: User prompts, premade templates, and dataset-based generation modes
 
-- **Quality Evaluation**: Automated metrics for readability, structure, and terminology
+- **Prompt Engineering**: Advanced techniques for better generation quality and structure enforcement
+
+- **RAG Exploration**: Tested Retrieval-Augmented Generation for factual grounding
+
+- **Comprehensive Quality Evaluation**: Automated metrics for readability, structure, domain terminology, and journalistic standards
 
 ## Project Structure
 
