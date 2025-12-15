@@ -37,7 +37,7 @@ GEN_OUT_DIR = os.path.join("models", "outputs")       # generations saved here a
 # Training 
 SEED = 42
 MAX_SEQ_LEN = 1024
-EPOCHS = 1.0
+EPOCHS = 5.0
 BATCH_SIZE = 1
 GRAD_ACCUM = 16
 LR = 2e-5
@@ -142,6 +142,9 @@ def pick_dtype(device):
         return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     return None
 
+
+# DATA UTILS
+
 def read_random_text_from_jsonl(jsonl_path, seed=42):
     rnd = random.Random(seed)
     lines = []
@@ -155,7 +158,8 @@ def read_random_text_from_jsonl(jsonl_path, seed=42):
     obj = json.loads(rnd.choice(lines))
     return obj.get("text", "") or ""
 
-# Train
+
+# TRAIN
 
 def ensure_dir(path):
     os.makedirs(path, exist_ok=True)
@@ -367,7 +371,7 @@ def generate():
 
     choice = choose_generation_mode()
 
-    # Interactive User Prompt (Chat-like)
+    # Interactive User Prompt
     if choice == "1":
         print("\nEnter prompt (blank to quit).")
         while True:
